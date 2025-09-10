@@ -2,6 +2,10 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import upload from "./multer";
+import {Queue} from "bullmq";
+import { json } from "stream/consumers";
+
+const queue=new Queue("file-upload-queue");
 
 
 dotenv.config();
@@ -14,10 +18,17 @@ app.use(cors());
 
 
 
-app.post("/upload/pdf", upload.single("pdf"), (req: express.Request, res: express.Response) => {
+app.post("/upload/pdf", upload.single("pdf"), async (req: express.Request, res: express.Response) => {
   if (!req.file) {
     return res.status(400).send("No file uploaded.");
   }
+  await queue.add("process-file", JSON.stringify(
+    {
+      fileName: req.file.originalname,
+      destination: req.file.destination,
+      filePath: req.file.path
+    }
+  ));
   return res.status(200).json("File uploaded successfully: " + req.file.path);
 });
 
