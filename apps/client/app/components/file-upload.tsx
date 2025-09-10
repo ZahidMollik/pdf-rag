@@ -8,9 +8,21 @@ const FileUploadComponent: React.FC = () => {
     const el= document.createElement("input");
     el.type="file";
     el.accept=".pdf";
-    el.onchange=()=>{
+    el.onchange=async ()=>{
       if(el.files?.length){
-        console.log(el.files[0]);
+        const file= el.files[0];
+        const formData= new FormData();
+        formData.append("pdf", file);
+        const response = await fetch("http://localhost:8000/upload/pdf", {
+          method: "POST",
+          body: formData
+        });
+        if(response.ok){
+          const data = await response.json();
+          console.log(data);
+        } else {
+          alert("File upload failed");
+        }
       }
     }
     el.click();
