@@ -3,9 +3,13 @@ import dotenv from "dotenv";
 import cors from "cors";
 import upload from "./multer";
 import {Queue} from "bullmq";
-import { json } from "stream/consumers";
 
-const queue=new Queue("file-upload-queue");
+const queue=new Queue("file-upload-queue",{
+  connection: {
+    host: 'localhost',
+    port: 6379
+  }
+});
 
 
 dotenv.config();

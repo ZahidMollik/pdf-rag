@@ -4,9 +4,14 @@
     "description": "",
     "main": "index.js",
     "scripts": {
+        "start:client": "pnpm --filter client start",
+        "start:server": "pnpm --filter server start",
+        "start:worker": "pnpm --filter server start:worker",
+        "start": "concurrently \"pnpm start:client\" \"pnpm start:server\" \"pnpm start:worker\"",
         "dev:client": "pnpm --filter client dev",
         "dev:server": "pnpm --filter server dev",
-        "dev": "concurrently \"pnpm dev:client\" \"pnpm dev:server\""
+        "dev:server:worker": "pnpm --filter server dev:worker",
+        "dev": "concurrently \"pnpm dev:client\" \"pnpm dev:server\" \"pnpm dev:server:worker\""
     },
     "keywords": [],
     "author": "",
