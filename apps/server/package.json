@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
-    "start": "node --watch dist/index.js",
-    "start:worker": "node --watch dist/worker.js",
+    "build:watch": "tsc --watch",
+    "start": "pnpm run build && node --watch dist/index.js",
+    "start:worker": "pnpm run build && node --watch dist/worker.js",
     "dev:worker": "ts-node src/worker.ts",
     "dev": "ts-node src/index.ts"
   },

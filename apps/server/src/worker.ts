@@ -1,9 +1,8 @@
 import { Worker } from 'bullmq';
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { CharacterTextSplitter } from "@langchain/textsplitters";
-import { QdrantVectorStore } from "@langchain/qdrant";
-import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import dotenv from 'dotenv';
+import { initVectorStore } from './vector-store';
 
 // Load environment variables
 dotenv.config();
@@ -23,19 +22,8 @@ const worker = new Worker('file-upload-queue', async (job) => {
     const splitDocs = await textSplitter.splitDocuments(docs);
     console.log(`Split into ${splitDocs.length} chunks`);
 
-    // Create embeddings
-    const embeddings = new GoogleGenerativeAIEmbeddings({
-      model: "text-embedding-004",
-      apiKey: process.env.GOOGLE_API_KEY!
-    });
-
-    // Connect to vector store
-    const vectorStore = await QdrantVectorStore.fromExistingCollection(
-      embeddings,
-      { url: process.env.QDRANT_URL ?? '', collectionName: 'pdf_collection' }
-    );
-
-    // Actually store the documents in the vector store
+    // Initialize vector store and store the documents
+    const vectorStore = await initVectorStore();
     await vectorStore.addDocuments(splitDocs);
     console.log(`Successfully stored ${splitDocs.length} chunks in vector store`);
 
@@ -45,7 +33,7 @@ const worker = new Worker('file-upload-queue', async (job) => {
     throw error;
   }
 }, {
-  concurrency: 10, // Reduced concurrency for better stability
+  concurrency: 10, 
   connection: {
     host: 'localhost',
     port: 6379
