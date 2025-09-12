@@ -29,6 +29,12 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
+          {/* UserButton fixed at top left */}
+          <div className="fixed top-4 left-4 z-50">
+            <SignedIn>
+              <UserButton />
+            </SignedIn>
+          </div>
           <section className="min-h-screen w-screen flex items-center justify-center">
             <SignedOut>
               <SignUp />
